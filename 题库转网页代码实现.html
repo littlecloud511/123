@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>物理题库 · 机械运动</title>
+    <!-- 引入 KaTeX 用于显示公式 -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+            padding: 20px;
+        }
+        .container {
+            max-width: 860px;
+            margin: 0 auto;
+        }
+        h1 {
+            font-size: 1.8rem;
+            text-align: center;
+            margin-bottom: 10px;
+            color: #1a73e8;
+        }
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 0.95rem;
+        }
+        .card {
+            background: #fff;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            margin-bottom: 20px;
+            padding: 20px 24px;
+            transition: box-shadow 0.2s;
+        }
+        .card:hover {
+            box-shadow: 0 4px 16px rgba(0,0,0,0.12);
+        }
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            margin-bottom: 12px;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .card-title {
+            font-weight: 600;
+            font-size: 1.05rem;
+            color: #1a73e8;
+        }
+        .badge {
+            display: inline-block;
+            padding: 2px 10px;
+            border-radius: 999px;
+            font-size: 0.78rem;
+            font-weight: 500;
+            background: #e8f0fe;
+            color: #1967d2;
+        }
+        .badge.difficulty-easy { background: #e6f4ea; color: #137333; }
+        .badge.difficulty-medium { background: #fef7e0; color: #b06000; }
+        .badge.difficulty-hard { background: #fce8e6; color: #c5221f; }
+        .question-text {
+            font-size: 1rem;
+            margin-bottom: 14px;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+        .question-text img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 8px;
+            margin: 8px 0;
+            border: 1px solid #eee;
+        }
+        .options {
+            list-style: none;
+            padding-left: 0;
+            margin: 10px 0;
+        }
+        .options li {
+            padding: 6px 12px;
+            margin-bottom: 4px;
+            border-radius: 6px;
+            background: #f8f9fa;
+            border: 1px solid #e9ecef;
+        }
+        .options li::before {
+            content: attr(data-label) ". ";
+            font-weight: 600;
+            color: #555;
+        }
+        .fill-blank {
+            background: #f1f3f4;
+            padding: 6px 12px;
+            border-radius: 6px;
+            margin: 8px 0;
+            font-family: monospace;
+        }
+        .answer-area {
+            margin-top: 12px;
+            border-top: 1px dashed #ddd;
+            padding-top: 12px;
+        }
+        .toggle-btn {
+            background: none;
+            border: 1px solid #1a73e8;
+            color: #1a73e8;
+            padding: 6px 16px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: all 0.2s;
+        }
+        .toggle-btn:hover {
+            background: #1a73e8;
+            color: #fff;
+        }
+        .answer-content {
+            display: none;
+            margin-top: 10px;
+            padding: 12px 16px;
+            background: #f1f8e9;
+            border-radius: 8px;
+            border-left: 4px solid #43a047;
+            font-size: 0.95rem;
+        }
+        .answer-content.show {
+            display: block;
+        }
+        .answer-content strong {
+            color: #2e7d32;
+        }
+        .step-list {
+            margin: 8px 0 0 16px;
+            padding-left: 0;
+        }
+        .step-list li {
+            margin-bottom: 4px;
+        }
+        .tag-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 8px;
+        }
+        .tag {
+            background: #e8eaf6;
+            padding: 2px 10px;
+            border-radius: 12px;
+            font-size: 0.78rem;
+            color: #3f51b5;
+        }
+        @media (max-width: 600px) {
+            body { padding: 12px; }
+            .card { padding: 16px; }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>📐 机械运动 · 基础题库</h1>
+    <p class="subtitle">人教版八年级上册 · 共10题 · 点击按钮查看解析</p>
+    <div id="questionList"></div>
+</div>
+
+<script>
+// ===================== 题库数据（直接从 JSON 复制） =====================
+const questions = [
+  {
+    "id": "ch1_q01",
+    "type": "选择题",
+    "content_md": "在植树节这一天，学校组织九年级学生参加植树造林活动。根据如图所示的信息，下列对图中小树高度估测合理的是 ()\n\n![树](https://web-api.textin.com/ocr_image/external/ef26ed53ab97dd1c.jpg)\n\nA. 0.5m  B. 1.5m  C. 1.8m  D. 5m",
+    "answer": "B",
+    "difficulty": "基础",
+    "tags": ["长度估测", "生活经验"],
+    "section": "知识点1 长度的单位",
+    "manual_parse": {
+      "breakthrough": "根据人的身高（约1.6-1.8m）与树的比例估算。",
+      "steps": [
+        {"step_num": 1, "description": "图中人物身高约1.6-1.8m，树比人略高但不超过一倍。", "knowledge_points": ["长度估测"]}
+      ]
+    }
+  },
+  {
+    "id": "ch1_q02",
+    "type": "填空题",
+    "content_md": "PM₂.₅是指大气中直径不大于2.5μm的悬浮颗粒物，其中2.5μm=______mm；碳纳米管是一种新材料，层与层之间距离约0.34nm，其中0.34nm=______m。",
+    "answer": "2.5×10⁻³；3.4×10⁻¹⁰",
+    "difficulty": "基础",
+    "tags": ["单位换算", "长度单位", "科学计数法"],
+    "section": "知识点1 长度的单位",
+    "manual_parse": {
+      "breakthrough": "明确1mm=1000μm，1nm=10⁻⁹m，进行换算。",
+      "steps": [
+        {"step_num": 1, "description": "2.5μm = 2.5 × 10⁻³ mm", "knowledge_points": ["单位换算", "毫米与微米"]},
+        {"step_num": 2, "description": "0.34nm = 0.34 × 10⁻⁹ m = 3.4 × 10⁻¹⁰ m", "knowledge_points": ["单位换算", "纳米与米"]}
+      ]
+    }
+  },
+  {
+    "id": "ch1_q03",
+    "type": "选择题",
+    "content_md": "关于刻度尺的使用，下列说法错误的是 ()\nA. 为了测量物理课本的宽度，应该选择量程较大的卷尺\nB. 零刻度线对准被测物一端，刻度线紧贴被测物，刻度尺不能歪斜\nC. 读数时，视线要正对刻度线，注意观察大格及小格的数目\nD. 测量后记录数据时，不但要记录数值，还必须注明测量单位",
+    "answer": "A",
+    "difficulty": "基础",
+    "tags": ["刻度尺使用", "测量规则"],
+    "section": "知识点2 长度的测量",
+    "manual_parse": {
+      "breakthrough": "区分量程与分度值的选择：测量课本宽度应选分度值合适（如1mm）的刻度尺，而非量程大的卷尺。",
+      "steps": [
+        {"step_num": 1, "description": "A选项：卷尺量程大但分度值通常为1cm，不适合测量课本宽度（需mm级精度）。", "knowledge_points": ["测量工具选择"]},
+        {"step_num": 2, "description": "B、C、D均为正确操作。", "knowledge_points": ["刻度尺使用规范"]}
+      ]
+    }
+  },
+  {
+    "id": "ch1_q04",
+    "type": "填空题",
+    "content_md": "如图所示，刻度尺的分度值是______mm，量程是______cm。小明用刻度尺测量铅笔长度时的正确读数方法是______（填“A”或“B”），铅笔的长度应记作______，其中准确值是______，估读值是______。\n\n![刻度尺](https://web-api.textin.com/ocr_image/external/5561bb743d5bd92c.jpg)",
+    "answer": "1；10；B；3.50cm；3.5cm；0.00cm",
+    "difficulty": "基础",
+    "tags": ["刻度尺读数", "分度值", "估读"],
+    "section": "知识点2 长度的测量",
+    "manual_parse": {
+      "breakthrough": "先确定分度值（1mm），再观察起始刻度，视线要正对刻度线。",
+      "steps": [
+        {"step_num": 1, "description": "图中刻度尺1cm之间有10个小格，分度值为1mm。", "knowledge_points": ["分度值识别"]},
+        {"step_num": 2, "description": "量程为0~10cm。", "knowledge_points": ["量程"]},
+        {"step_num": 3, "description": "读数时视线应与尺面垂直，故选B。", "knowledge_points": ["读数方法"]},
+        {"step_num": 4, "description": "铅笔长度：3.50cm，准确值3.5cm，估读值0.00cm。", "knowledge_points": ["估读规则"]}
+      ]
+    }
+  },
+  {
+    "id": "ch1_q05",
+    "type": "选择题",
+    "content_md": "在杭州第19届亚运会上，我国共获得金牌201枚，国旗在国歌声中一次次升起！完整播放一遍我国国歌的时间约为 ()\nA. 500ms  B. 5s  C. 50s  D. 5min",
+    "answer": "C",
+    "difficulty": "基础",
+    "tags": ["时间估测", "生活常识"],
+    "section": "知识点3 时间的测量",
+    "manual_parse": {
+      "breakthrough": "国歌标准时长约46秒，最接近50秒。",
+      "steps": [
+        {"step_num": 1, "description": "回忆国歌时长约46秒，排除A（0.5s）、B（5s）、D（5min）。", "knowledge_points": ["时间估测"]}
+      ]
+    }
+  },
+  {
+    "id": "ch1_q06",
+    "type": "填空题",
+    "content_md": "图中秒表的示数为______s。\n\n![秒表](https://web-api.textin.com/ocr_image/external/a9ce36a6a83551c5.jpg)",
+    "answer": "337.5",
+    "difficulty": "基础",
+    "tags": ["秒表读数", "时间测量"],
+    "section": "知识点3 时间的测量",
+    "manual_parse": {
+      "breakthrough": "先读小表盘（分钟），再读大表盘（秒），注意小表盘是否过半。",
+      "steps": [
+        {"step_num": 1, "description": "小表盘指针在5~6之间，且超过中间刻度，读为5.5min=330s。", "knowledge_points": ["秒表小表盘读数"]},
+        {"step_num": 2, "description": "大表盘指针在37.5s位置（因小表盘过半，大表盘读30~60区间）。", "knowledge_points": ["秒表大表盘读数"]},
+        {"step_num": 3, "description": "总时间=330s+7.5s=337.5s。", "knowledge_points": ["时间累加"]}
+      ]
+    }
+  },
+  {
+    "id": "ch1_q07",
+    "type": "选择题",
+    "content_md": "下列关于误差和错误的说法中，正确的是 ()\nA. 选用精度很高的仪器可以消除误差\nB. 测量中的误差和错误都是不可避免的\nC. 测量时，为了减小误差，可以选用精度高的测量工具\nD. 测量中的误差是由未遵守测量仪器的使用规则或粗心等造成的",
+    "answer": "C",
+    "difficulty": "基础",
+    "tags": ["误差", "错误", "概念辨析"],
+    "section": "知识点4 误差",
+    "manual_parse": {
+      "breakthrough": "区分误差（不可避免，可减小）和错误（可避免）。",
+      "steps": [
+        {"step_num": 1, "description": "A错误：误差不可消除，只能减小。", "knowledge_points": ["误差性质"]},
+        {"step_num": 2, "description": "B错误：错误可以避免。", "knowledge_points": ["错误性质"]},
+        {"step_num": 3, "description": "C正确：选用精密工具可减小误差。", "knowledge_points": ["减小误差方法"]},
+        {"step_num": 4, "description": "D错误：未遵守规则造成的是错误，不是误差。", "knowledge_points": ["误差与错误区别"]}
+      ]
+    }
+  },
+  {
+    "id": "ch1_q08",
+    "type": "选择题",
+    "content_md": "物理课堂上老师让同学们用刻度尺测量某个物体的宽度，某小组4次测量结果分别为18.30cm, 18.31cm, 18.65cm, 18.31cm，则这个物体的宽度应该是 ()\nA. 18.307cm  B. 18.31cm  C. 18.3675cm  D. 18.37cm",
+    "answer": "B",
+    "difficulty": "中档",
+    "tags": ["多次测量求平均", "错误数据剔除", "数据处理"],
+    "section": "易错点 多次测量求平均值时，计算结果易错",
+    "manual_parse": {
+      "breakthrough": "先剔除明显错误数据（18.65cm），再求剩余数据的平均值，并保留与测量值相同的小数位数。",
+      "steps": [
+        {"step_num": 1, "description": "识别18.65cm与其他数据相差过大，属于错误数据，剔除。", "knowledge_points": ["错误数据识别"]},
+        {"step_num": 2, "description": "剩余数据：(18.30+18.31+18.31)/3 = 18.3066...cm。", "knowledge_points": ["平均值计算"]},
+        {"step_num": 3, "description": "结果保留与测量值相同的小数位数（两位小数），四舍五入为18.31cm。", "knowledge_points": ["有效数字保留"]}
+      ]
+    }
+  },
+  {
+    "id": "ch1_q09",
+    "type": "选择题",
+    "content_md": "下列数值中最接近生活实际的是 ()\nA. 初中生跑100m所需时间约为4s\nB. 一支新铅笔的长度约为20cm\nC. 正常人心脏跳动一次用时约30s\nD. 普通居民楼一层的高度约为6m",
+    "answer": "B",
+    "difficulty": "中档",
+    "tags": ["长度估测", "时间估测", "生活常识"],
+    "section": "刷提升",
+    "manual_parse": {
+      "breakthrough": "结合生活经验逐一判断。",
+      "steps": [
+        {"step_num": 1, "description": "A：100m世界纪录约9.58s，初中生不可能4s。", "knowledge_points": ["速度常识"]},
+        {"step_num": 2, "description": "B：新铅笔长度约18-20cm，正确。", "knowledge_points": ["长度常识"]},
+        {"step_num": 3, "description": "C：心脏跳动一次约0.8-1s，30s太长。", "knowledge_points": ["时间常识"]},
+        {"step_num": 4, "description": "D：楼层高度约3m，6m过高。", "knowledge_points": ["长度常识"]}
+      ]
+    }
+  },
+  {
+    "id": "ch1_q10",
+    "type": "选择题",
+    "content_md": "读八年级的小宇想要准确测量自己的身高，选用的尺子的量程和分度值分别是 ()\nA. 量程0~20m，分度值1cm\nB. 量程0~15cm，分度值1mm\nC. 量程0~30cm，分度值1cm\nD. 量程0~5m，分度值1mm",
+    "answer": "D",
+    "difficulty": "中档",
+    "tags": ["测量工具选择", "量程", "分度值"],
+    "section": "刷提升",
+    "manual_parse": {
+      "breakthrough": "身高约1.6m，量程需大于身高；分度值1mm可满足精度要求。",
+      "steps": [
+        {"step_num": 1, "description": "身高约160cm，量程至少1.6m，排除B（15cm）、C（30cm）。", "knowledge_points": ["量程选择"]},
+        {"step_num": 2, "description": "A量程20m过大且分度值1cm精度不足；D量程5m、分度值1mm合适。", "knowledge_points": ["分度值选择"]}
+      ]
+    }
+  }
+];
+
+// ===================== 渲染函数 =====================
+function renderQuestions() {
+  const container = document.getElementById('questionList');
+  container.innerHTML = '';
+  questions.forEach((q, idx) => {
+    const card = document.createElement('div');
+    card.className = 'card';
+    // 头部：题号 + 难度 + 类型 + 章节
+    const diffClass = q.difficulty === '基础' ? 'difficulty-easy' : (q.difficulty === '中档' ? 'difficulty-medium' : 'difficulty-hard');
+    card.innerHTML = `
+      <div class="card-header">
+        <span class="card-title">#${idx+1} ${q.type}</span>
+        <div>
+          <span class="badge ${diffClass}">${q.difficulty}</span>
+          <span class="badge" style="background:#e3f2fd;color:#1565c0;">${q.section}</span>
+        </div>
+      </div>
+      <div class="question-text">${renderContent(q.content_md)}</div>
+      <div class="tag-group">${q.tags.map(t => `<span class="tag">${t}</span>`).join('')}</div>
+      <div class="answer-area">
+        <button class="toggle-btn" onclick="toggleAnswer(this)">📖 显示答案与解析</button>
+        <div class="answer-content">
+          <strong>正确答案：</strong>${q.answer}<br><br>
+          <strong>💡 破题思路：</strong>${q.manual_parse.breakthrough}<br>
+          <strong>📝 解题步骤：</strong>
+          <ul class="step-list">
+            ${q.manual_parse.steps.map(s => `<li>步骤${s.step_num}：${s.description} <span style="color:#888;font-size:0.85em;">（涉及：${s.knowledge_points.join('、')}）</span></li>`).join('')}
+          </ul>
+        </div>
+      </div>
+    `;
+    container.appendChild(card);
+  });
+  // 渲染公式
+  if (window.renderMathInElement) {
+    window.renderMathInElement(document.body, {
+      delimiters: [
+        {left: '$$', right: '$$', display: true},
+        {left: '$', right: '$', display: false},
+        {left: '\\(', right: '\\)', display: false},
+        {left: '\\[', right: '\\]', display: true}
+      ]
+    });
+  }
+}
+
+// 将 Markdown 中的图片和换行转为 HTML
+function renderContent(md) {
+  // 处理图片 ![alt](url)
+  let html = md.replace(/!\[([^\]]*)\]\(([^)]+)\)/g, '<img src="$2" alt="$1" loading="lazy">');
+  // 处理换行
+  html = html.replace(/\n/g, '<br>');
+  return html;
+}
+
+// 切换答案显示
+function toggleAnswer(btn) {
+  const content = btn.nextElementSibling;
+  content.classList.toggle('show');
+  btn.textContent = content.classList.contains('show') ? '🙈 隐藏答案' : '📖 显示答案与解析';
+}
+
+// 页面加载完成后渲染
+document.addEventListener('DOMContentLoaded', renderQuestions);
+</script>
+</body>
+</html>
